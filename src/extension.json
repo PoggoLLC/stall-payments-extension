@@ -1,0 +1,17 @@
+{
+  "$schema": "https://extensions.stallpos.com/schema/v1/schema.json",
+  "id": "payments",
+  "name": "Payments",
+  "description": "Extension for browsing and managing payments",
+  "keywords": ["payments", "transactions", "checkout"],
+  "icon": "/assets/icon.png",
+  "version": "0.0.1",
+  "authors": ["Stall"],
+  "repo": "https://github.com/stall/payments",
+  "homepage": "https://github.com/stallpos/payments",
+  "entrypoint": {
+    "id": "payments",
+    "type": "lookup"
+  },
+  "offline_ready": true
+}
