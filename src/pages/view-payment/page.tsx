@@ -1,7 +1,6 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { useLiveQuery } from "dexie-react-hooks";
-import { local_db } from "@use-stall/core";
+import { db, useLiveQuery } from "@use-stall/host";
 import type { RuntimeProps, UnifiedPaymentCollectionType } from "@use-stall/types";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { format_currency, format_date, safe_to_string } from "../../utils";
@@ -18,7 +17,7 @@ const ViewPaymentPage = ({ base_currency }: RuntimeProps) => {
   const payment_id = search_params.get("id") ?? "";
 
   const payment = useLiveQuery(
-    () => local_db.payments.get(payment_id as never),
+    () => db.payments.get(payment_id),
     [payment_id],
   ) as UnifiedPaymentCollectionType | undefined;
 

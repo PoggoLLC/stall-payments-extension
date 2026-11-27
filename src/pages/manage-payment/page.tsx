@@ -1,9 +1,8 @@
 import React from "react";
-import { generate_offline_id, local_db, payments } from "@use-stall/core";
-import { useLiveQuery } from "dexie-react-hooks";
+import { db, offline_id, payments, session, useLiveQuery } from "@use-stall/host";
 import { motion } from "framer-motion";
 import type {
-  RuntimeProps,
+  UnifiedChargedPaymentMethodType,
   UnifiedMethodsType,
   UnifiedPaymentCollectionStatus,
   UnifiedPaymentCollectionTransactionType,
@@ -38,10 +37,8 @@ const payment_type_options: UnifiedPaymentCollectionTransactionType[] = [
 const payment_method_options: UnifiedMethodsType[] = [
   "terminal",
   "soft_pos",
-  "online_checkout",
   "payment_link",
-  "connector_payments",
-  "mobile_wallet",
+  "mobile_money",
   "cash",
   "manual",
 ];
@@ -56,14 +53,49 @@ const build_metadata = (stall_offline_id: string) => {
   };
 };
 
-const ManagePaymentPage = ({ stall }: RuntimeProps) => {
+const amount_of = (currency: string, value: number) => {
+  const base = session.currency() || currency;
+  return {
+    base_currency: base,
+    currency,
+    rate: currency === base ? 1 : (session.rates()[currency] ?? 1),
+    value,
+  };
+};
+
+const method_of = (
+  type: UnifiedMethodsType,
+  value: number,
+  current?: UnifiedChargedPaymentMethodType,
+): UnifiedChargedPaymentMethodType => {
+  const instant = type === "cash" || type === "manual";
+  return {
+    id: type,
+    logo: "",
+    title: type,
+    name: type,
+    method_id: "",
+    express: false,
+    requires_otp: false,
+    currencies: [],
+    capabilities: ["collect"],
+    cash: { tendered: 0, change: 0 },
+    ...current,
+    type,
+    offline_support: instant,
+    instant_clear: instant,
+    original_amount: value,
+  };
+};
+
+const ManagePaymentPage = () => {
   const navigate = useNavigate();
   const [search_params] = useSearchParams();
   const payment_id = search_params.get("id") ?? "";
   const is_edit_mode = payment_id.length > 0;
 
   const existing = useLiveQuery(
-    () => (is_edit_mode ? local_db.payments.get(payment_id as never) : undefined),
+    () => (is_edit_mode ? db.payments.get(payment_id) : undefined),
     [payment_id, is_edit_mode],
   ) as UnifiedPaymentCollectionType | undefined;
 
@@ -130,40 +162,31 @@ const ManagePaymentPage = ({ stall }: RuntimeProps) => {
       const now = new Date().toISOString();
 
       if (is_edit_mode && existing) {
-        await payments.update({
-          sdk: stall,
-          id: existing.id,
-          data: {
-            order_id: clean_order_id,
-            user_id: clean_user_id,
-            session_id: clean_session_id,
-            organization: clean_organization,
-            location: clean_location,
-            provider_id: clean_provider_id,
-            status,
-            type: payment_type,
-            amount: {
-              currency: clean_currency,
-              value: parsed_amount,
-            },
-            payment_method: {
-              type: method_type,
-              offline_support: method_type === "cash" || method_type === "manual",
-              instant_clear: method_type === "cash" || method_type === "manual",
-            },
-            note: clean_note,
-            updated_at: now,
-          },
+        await payments.update(existing.id, {
+          order_id: clean_order_id,
+          user_id: clean_user_id,
+          session_id: clean_session_id,
+          organization: clean_organization,
+          location: clean_location,
+          provider_id: clean_provider_id,
+          status,
+          type: payment_type,
+          amount: amount_of(clean_currency, parsed_amount),
+          payment_method: method_of(method_type, parsed_amount, existing.payment_method),
+          note: clean_note,
+          updated_at: now,
         });
 
         navigate(`/extensions/payments/view-payment?id=${existing.id}`);
         return;
       }
 
-      const id = generate_offline_id("payments");
+      const id = offline_id();
       const payload: UnifiedPaymentCollectionType = {
         id,
         order_id: clean_order_id,
+        parent_id: "",
+        refund_id: "",
         user_id: clean_user_id,
         session_id: clean_session_id,
         organization: clean_organization,
@@ -172,24 +195,17 @@ const ManagePaymentPage = ({ stall }: RuntimeProps) => {
         updated_at: now,
         status,
         type: payment_type,
-        amount: {
-          currency: clean_currency,
-          value: parsed_amount,
-        },
+        amount: amount_of(clean_currency, parsed_amount),
         provider_id: clean_provider_id,
-        payment_method: {
-          type: method_type,
-          offline_support: method_type === "cash" || method_type === "manual",
-          instant_clear: method_type === "cash" || method_type === "manual",
-        },
+        config_id: "",
+        external_id: "",
+        payment_method: method_of(method_type, parsed_amount),
+        device: { id: session.device()?.id ?? "", name: session.device()?.name ?? "" },
         note: clean_note,
         metadata: build_metadata(id),
       };
 
-      await payments.create({
-        sdk: stall,
-        data: payload,
-      });
+      await payments.create(payload);
 
       navigate(`/extensions/payments/view-payment?id=${id}`);
     } catch (error: unknown) {

@@ -1,5 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { local_db } from "@use-stall/core";
+import { db } from "@use-stall/host";
 import type {
   ExtensionLookupGroup,
   UnifiedPaymentCollectionType,
@@ -43,7 +43,7 @@ export const LOOK_UP: ExtensionLookupGroup[] = [
     source: "payments",
     fetch: async ({ search_query }) => {
       const query = search_query.trim().toLowerCase();
-      const rows = (await local_db.payments.toArray()) as UnifiedPaymentCollectionType[];
+      const rows = (await db.payments.toArray()) as UnifiedPaymentCollectionType[];
 
       const mapped = rows
         .map(map_payment)
