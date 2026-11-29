@@ -38,7 +38,6 @@ export const LOOK_UP: ExtensionLookupGroup[] = [
   {
     id: "payments",
     title: "Payments",
-    description: "A list of all your payment transactions",
     data_origin: "remote",
     source: "payments",
     fetch: async ({ search_query }) => {

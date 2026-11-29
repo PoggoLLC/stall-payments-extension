@@ -6,19 +6,16 @@ const app: StallExtension = {
     {
       index: false,
       id: "view-payment",
-      title: "View Payment",
-      description: "View payment details",
       ui: "view_payment",
     },
     {
       index: false,
       id: "manage-payment",
-      title: "Manage Payment",
-      description: "Create or update payment",
       ui: "manage_payment",
     },
   ],
   lookup: LOOK_UP,
+  handlers: {},
 };
 
 export default app;
