@@ -13,6 +13,11 @@ const app: StallExtension = {
       id: "manage-payment",
       ui: "manage_payment",
     },
+    {
+      index: false,
+      id: "refund",
+      ui: "refund_payment",
+    },
   ],
   lookup: LOOK_UP,
   handlers: {},

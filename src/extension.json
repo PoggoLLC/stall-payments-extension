@@ -8,7 +8,7 @@
     "checkout"
   ],
   "icon": "/assets/icon.png",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "authors": [
     "Stall"
   ],
@@ -17,7 +17,25 @@
     "type": "lookup"
   },
   "scopes": [
-    "payments:write"
+    "payments:write",
+    "refunds:write",
+    "orders"
   ],
-  "widgets": []
+  "widgets": [
+    {
+      "id": "refund",
+      "title": "Refund",
+      "icon": "StMoneySquareSend",
+      "type": "action",
+      "configs": {
+        "value_handler": "",
+        "badge_handler": "",
+        "required_permission": "",
+        "on_click": {
+          "type": "navigate",
+          "value": "/refund"
+        }
+      }
+    }
+  ]
 }
