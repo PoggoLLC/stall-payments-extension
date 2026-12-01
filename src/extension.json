@@ -8,7 +8,8 @@
     "checkout"
   ],
   "icon": "/assets/icon.png",
-  "version": "0.0.4",
+  "color": "#0EA5E9",
+  "version": "0.0.5",
   "authors": [
     "Stall"
   ],
@@ -21,21 +22,5 @@
     "refunds:write",
     "orders"
   ],
-  "widgets": [
-    {
-      "id": "refund",
-      "title": "Refund",
-      "icon": "StMoneySquareSend",
-      "type": "action",
-      "configs": {
-        "value_handler": "",
-        "badge_handler": "",
-        "required_permission": "",
-        "on_click": {
-          "type": "navigate",
-          "value": "/refund"
-        }
-      }
-    }
-  ]
+  "widgets": []
 }
