@@ -1,9 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { db } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import type {
   ExtensionLookupGroup,
   UnifiedPaymentCollectionType,
 } from "@use-stall/types";
+
+const { db } = host;
 
 const to_safe_string = (value: unknown): string => {
   if (value === null || value === undefined) return "";
@@ -94,16 +96,6 @@ export const LOOK_UP: ExtensionLookupGroup[] = [
     },
     actions: [
       {
-        id: "create-payment",
-        label: "Create Payment",
-        close_on_complete: true,
-        reopen_on_return: true,
-        always_show: true,
-        run: ({ helpers }) => {
-          helpers.navigate("/extensions/payments/manage-payment");
-        },
-      },
-      {
         id: "view-payment",
         label: "View Payment",
         close_on_complete: true,
@@ -111,16 +103,6 @@ export const LOOK_UP: ExtensionLookupGroup[] = [
         run: ({ item, helpers }) => {
           if (!item?.id) return;
           helpers.navigate(`/extensions/payments/view-payment?id=${item.id}`);
-        },
-      },
-      {
-        id: "edit-payment",
-        label: "Edit Payment",
-        close_on_complete: true,
-        reopen_on_return: true,
-        run: ({ item, helpers }) => {
-          if (!item?.id) return;
-          helpers.navigate(`/extensions/payments/manage-payment?id=${item.id}`);
         },
       },
     ],

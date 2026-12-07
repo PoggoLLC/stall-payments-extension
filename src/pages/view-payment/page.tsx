@@ -1,9 +1,11 @@
 import React from "react";
 import { motion } from "framer-motion";
-import { db, useLiveQuery } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import type { RuntimeProps, UnifiedPaymentCollectionType } from "@use-stall/types";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { format_currency, format_date, safe_to_string } from "../../utils";
+
+const { db, useLiveQuery } = host;
 
 const page_transition_variants = {
   initial: { opacity: 0, x: 16 },
@@ -57,13 +59,6 @@ const ViewPaymentPage = ({ base_currency }: RuntimeProps) => {
             className="h-9 rounded-md border border-border px-3 text-sm font-medium hover:bg-muted"
           >
             Back
-          </button>
-          <button
-            type="button"
-            onClick={() => navigate(`/extensions/payments/manage-payment?id=${payment.id}`)}
-            className="h-9 rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground"
-          >
-            Edit
           </button>
         </div>
 

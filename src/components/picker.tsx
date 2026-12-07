@@ -1,10 +1,12 @@
 import React from "react";
-import { db, useLiveQuery } from "@use-stall/host";
+import { host } from "@use-stall/extensions/host";
 import { motion } from "framer-motion";
 import type { UnifiedOrderType, UnifiedPaymentCollectionType } from "@use-stall/types";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { entries, type Entry } from "../ledger";
 import { format_currency, format_date } from "../utils";
+
+const { db, useLiveQuery } = host;
 
 const page_transition_variants = {
   initial: { opacity: 0, x: 16 },
